@@ -2,6 +2,14 @@
 
 A runnable reproduction of the core uniprocessor results from C. L. Liu and James W. Layland, [*Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment*](https://doi.org/10.1145/321738.321743), *Journal of the ACM* 20(1), 46–61, 1973.
 
+## Work through the math and experiments
+
+Start with the question of how a CPU can miss a deadline while it has spare capacity. The worked notebook takes you from hand calculations to scheduling traces, response times, the RM guarantee, the paper's mixed policy, and a search over 2,640 task pairs. The last cell lets you test your own costs and periods.
+
+[Read the worked experiments and plots on GitHub](Experiments.ipynb) · [Run the experiments in Colab](https://colab.research.google.com/github/anuushka-dev/liu-layland-scheduling/blob/reverse-engineer-scheduling/Experiments.ipynb)
+
+The saved outputs are readable directly on GitHub. For local execution, use a Python 3.9+ Jupyter kernel with Matplotlib 3.6 or newer. The command-line simulator and the practice notebook use only the Python standard library.
+
 ## Rebuild the scheduler yourself
 
 Start with the first five ticks of an unknown schedule. Predict the next job, write the rules that produce the trace, then test them against the paper's three-task example. Each exercise has a check you can run as you go. The notebook uses only standard Python and runs independently of the command-line demo.
