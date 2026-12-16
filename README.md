@@ -2,6 +2,12 @@
 
 A runnable reproduction of the core uniprocessor results from C. L. Liu and James W. Layland, [*Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment*](https://doi.org/10.1145/321738.321743), *Journal of the ACM* 20(1), 46–61, 1973.
 
+## Rebuild the scheduler yourself
+
+Start with the first five ticks of an unknown schedule. Predict the next job, write the rules that produce the trace, then test them against the paper's three-task example. Each exercise has a check you can run as you go. The notebook uses only standard Python and runs independently of the command-line demo.
+
+[Open the interactive notebook in Colab](https://colab.research.google.com/github/anuushka-dev/liu-layland-scheduling/blob/reverse-engineer-scheduling/Rebuild.ipynb) · [Read the exercises on GitHub](Rebuild.ipynb)
+
 ## Run locally
 
 Use Python 3.9 or newer. The project uses only the standard library. On Windows, you can use `py -3` wherever the examples say `python3`.
@@ -30,4 +36,4 @@ The custom example passes both schedulability checks with utilization above the 
 - The bound experiment rounds a geometric sequence of periods to integer ticks. Execution times are successive differences, ending with the difference between the last period and twice the first. At the initial execution times each RM job in the first release finishes by the first period. Adding one tick to the longest-period task raises the demand above available processor time at every candidate completion point through its deadline. The experiment compares the construction with the theoretical bound and checks both policies after the increase.
 - The trace uses half-open intervals and includes deadlines at the simulation endpoint. Equal priorities are resolved by task name. The simulator drops a job when it misses its deadline so it can continue displaying the schedule.
 
-This starter covers the paper's core RM and EDF results. Its mixed fixed/dynamic priority scheme is outside the current scope.
+The command-line demo covers RM and EDF. Step 10 of the notebook explores the paper's mixed policy with one fixed-priority task.
