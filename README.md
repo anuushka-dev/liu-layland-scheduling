@@ -4,6 +4,16 @@ A runnable reproduction of the core uniprocessor results from C. L. Liu and Jame
 
 ## Run in GitHub Codespaces
 
+**Starter simulator** · [Open `main` in Codespaces](https://codespaces.new/anuushka-dev/liu-layland-scheduling) and choose **Create codespace**. From **Terminal → New Terminal**, run the comparison and four tests together.
+
+```sh
+bash .devcontainer/run.sh
+```
+
+Expect one RM deadline miss at tick 7 and zero EDF misses. The full lab below uses a different branch.
+
+### Full project with notebooks and embedded lab
+
 [**Open the full project in GitHub Codespaces**](https://codespaces.new/anuushka-dev/liu-layland-scheduling/tree/reverse-engineer-scheduling)
 
 1. Sign in to GitHub and follow the link above. Choose the `reverse-engineer-scheduling` branch for the simulator, both notebooks and the embedded lab. The `main` branch contains the starter simulator.
