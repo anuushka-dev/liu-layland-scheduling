@@ -66,7 +66,7 @@ With EDF at $w=1000$, C finished at **4,047.64 µs**, leaving **952.36 µs** bef
 
 ## 3. Reproduce the evidence with Python
 
-If you want to work in a browser, open the [learning branch on GitHub](https://github.com/anuushka-dev/liu-layland-scheduling/tree/reverse-engineer-scheduling), choose **Code → Codespaces**, and create a codespace on that branch. Run the commands in its terminal. On your own computer, get a fresh checkout with Git instead.
+To work in a browser, follow the [GitHub Codespaces instructions](../README.md#run-in-github-codespaces) to open the full project, find the terminal and run the lab. On your own computer, get a fresh checkout with Git instead.
 
 ```sh
 git clone --branch reverse-engineer-scheduling https://github.com/anuushka-dev/liu-layland-scheduling.git
