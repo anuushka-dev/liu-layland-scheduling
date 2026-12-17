@@ -4,6 +4,19 @@ from scheduling import Task, bound_example, rm_bound, rm_response_times, simulat
 
 
 class SchedulingTests(unittest.TestCase):
+    def test_mixed_sorts_by_period_and_uses_edf_below_fixed_group(self):
+        tasks = [Task("C", 2, 5), Task("A", 1, 3), Task("B", 1, 4)]
+        trace, misses = simulate(tasks, "MIXED", 60, fixed_count=1)
+        self.assertEqual(trace[3:5], [(3, 4, ("A", 3)), (4, 5, ("C", 0))])
+        self.assertEqual(misses, [])
+        for count, policy in [(0, "EDF"), (3, "RM")]:
+            self.assertEqual(simulate(tasks, "MIXED", 60, fixed_count=count),
+                             simulate(tasks, policy, 60))
+        with self.assertRaises(ValueError):
+            simulate(tasks, "MIXED", 60, fixed_count=4)
+        with self.assertRaises(ValueError):
+            simulate(tasks, "RMM", 60)
+
     def test_rm_miss_and_edf_success(self):
         tasks = [Task("T1", 2, 5), Task("T2", 4, 7)]
         self.assertEqual(rm_response_times(tasks), {"T1": 2, "T2": None})

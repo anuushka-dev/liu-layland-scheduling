@@ -2,6 +2,18 @@
 
 A runnable reproduction of the core uniprocessor results from C. L. Liu and James W. Layland, [*Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment*](https://doi.org/10.1145/321738.321743), *Journal of the ACM* 20(1), 46–61, 1973.
 
+## Run the embedded experiment
+
+[Open the FreeRTOS lab, timing plot and results](embedded/README.md) · [Compare all runs](embedded/results/runs.csv) · [Inspect individual jobs](embedded/results/jobs.csv)
+
+The three-task example runs as compiled C on a Cortex-M3 emulated in QEMU. With a full millisecond of work per unit, EDF met all 47 deadlines over 60 ms. The mixed policy missed at 5 ms even though the ideal model predicted a pass. The lab shows where the time went and how to reproduce the experiment.
+
+Use Python 3.9+ to replay the saved timer records without the ARM toolchain. The lab also includes instructions for building the firmware and booting QEMU.
+
+```sh
+python3 embedded/experiment.py --replay
+```
+
 ## Work through the math and experiments
 
 Start with the question of how a CPU can miss a deadline while it has spare capacity. The worked notebook takes you from hand calculations to scheduling traces, response times, the RM guarantee, the paper's mixed policy, and a search over 2,640 task pairs. The last cell lets you test your own costs and periods.
@@ -16,9 +28,9 @@ Start with the first five ticks of an unknown schedule. Predict the next job, wr
 
 [Open the interactive notebook in Colab](https://colab.research.google.com/github/anuushka-dev/liu-layland-scheduling/blob/reverse-engineer-scheduling/Rebuild.ipynb) · [Read the exercises on GitHub](Rebuild.ipynb)
 
-## Run locally
+## Run the ideal model locally
 
-Use Python 3.9 or newer. The project uses only the standard library. On Windows, you can use `py -3` wherever the examples say `python3`.
+The simulator uses Python 3.9 or newer and the standard library. On Windows, you can use `py -3` wherever the examples say `python3`.
 
 ```sh
 python3 scheduling.py compare
@@ -44,4 +56,8 @@ The custom example passes both schedulability checks with utilization above the 
 - The bound experiment rounds a geometric sequence of periods to integer ticks. Execution times are successive differences, ending with the difference between the last period and twice the first. At the initial execution times each RM job in the first release finishes by the first period. Adding one tick to the longest-period task raises the demand above available processor time at every candidate completion point through its deadline. The experiment compares the construction with the theoretical bound and checks both policies after the increase.
 - The trace uses half-open intervals and includes deadlines at the simulation endpoint. Equal priorities are resolved by task name. The simulator drops a job when it misses its deadline so it can continue displaying the schedule.
 
-The command-line demo covers RM and EDF. Step 10 of the notebook explores the paper's mixed policy with one fixed-priority task.
+Add `--mixed K` to give the `K` shortest-period tasks fixed priorities above the EDF group. Step 10 of [Rebuild](Rebuild.ipynb) explores the case with one fixed-priority task.
+
+```sh
+python3 scheduling.py compare --task 1/3 --task 1/4 --task 2/5 --mixed 1 --until 5
+```

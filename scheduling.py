@@ -55,8 +55,23 @@ def rm_response_times(tasks):
     return results
 
 
-def simulate(tasks, policy, until):
-    """Return execution intervals and missed deadlines through `until`."""
+def simulate(tasks, policy, until, *, fixed_count=1):
+    """Return intervals and misses, with the shortest k periods fixed for MIXED."""
+    if policy == "RM":
+        fixed = set(tasks)
+    elif policy == "EDF":
+        fixed = set()
+    elif policy == "MIXED" and isinstance(fixed_count, int) and 0 <= fixed_count <= len(tasks):
+        ordered = sorted(tasks, key=lambda task: (task.period, task.name))
+        fixed = set(ordered[:fixed_count])
+    else:
+        raise ValueError("Use RM, EDF or MIXED with a valid fixed task count")
+
+    def priority(job):
+        if job.task in fixed:
+            return (0, job.task.period, job.task.name)
+        return (1, job.deadline, job.task.name)
+
     ready = []
     intervals = []
     misses = []
@@ -71,13 +86,7 @@ def simulate(tasks, policy, until):
             if tick % task.period == 0:
                 ready.append(Job(task, tick, task.execution))
         if ready:
-            job = min(
-                ready,
-                key=lambda candidate: (
-                    candidate.task.period if policy == "RM" else candidate.deadline,
-                    candidate.task.name,
-                ),
-            )
+            job = min(ready, key=priority)
             label = (job.task.name, job.release)
             job.remaining -= 1
             if job.remaining == 0:
@@ -137,6 +146,8 @@ def main():
     compare = subcommands.add_parser("compare", help="analyze and simulate RM and EDF")
     compare.add_argument("--task", action="append", type=parse_task, metavar="C/T")
     compare.add_argument("--until", type=int, metavar="TICK", help="simulation horizon")
+    compare.add_argument("--mixed", type=int, metavar="K",
+                         help="also fix the K shortest periods above an EDF group")
     subcommands.add_parser("bound", help="reproduce the near-tight RM utilization bound")
     args = parser.parse_args()
 
@@ -146,6 +157,8 @@ def main():
 
     task_specs = args.task or [(2, 5), (4, 7)]
     tasks = [Task(f"T{index}", *spec) for index, spec in enumerate(task_specs, 1)]
+    if args.mixed is not None and not 0 <= args.mixed <= len(tasks):
+        parser.error("--mixed must be between zero and the task count")
     until = args.until
     if until is None:
         until = lcm(*(task.period for task in tasks))
@@ -164,8 +177,11 @@ def main():
         for name, response in responses.items()
     ))
     print(f"EDF utilization test {verdict(used <= 1)}")
-    for policy in ("RM", "EDF"):
-        intervals, misses = simulate(tasks, policy, until)
+    policies = ["RM", "EDF"]
+    if args.mixed is not None:
+        policies.append("MIXED")
+    for policy in policies:
+        intervals, misses = simulate(tasks, policy, until, fixed_count=args.mixed)
         print(f"\n{policy} schedule through tick {until}")
         for start, end, (name, release) in intervals:
             job = name if release is None else f"{name} released at {release}"
